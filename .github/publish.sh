@@ -7,17 +7,21 @@ R="$GITHUB_REPOSITORY"
 status="No changes were made to the site."
 
 if [ -n "${BRANCH:-}" ]; then
-  cmp=$(gh api "repos/$R/compare/main...$BRANCH" 2>/dev/null || echo '{}')
-  count=$(echo "$cmp" | jq '.files | length // 0')
+  # Fail closed: merge only when the compare succeeded and every check below passed.
+  cmp=$(gh api "repos/$R/compare/main...$BRANCH" 2>/dev/null) || cmp=""
+  count=$(echo "$cmp" | jq -r '.files | length' 2>/dev/null || true)
+  head=$(echo "$cmp" | jq -r '.commits[-1].sha // empty' 2>/dev/null || true)
   # Every path the change touches, including the old name of renamed files.
-  outside=$(echo "$cmp" | jq -r '.files[]? | .filename, (.previous_filename // empty)' | grep -v '^public/' || true)
-  if [ "$count" -eq 0 ]; then
+  outside=$(echo "$cmp" | jq -r '.files[] | .filename, (.previous_filename // empty)' 2>/dev/null | grep -v '^public/' || true)
+  if [ -z "$cmp" ] || ! [[ "$count" =~ ^[0-9]+$ ]]; then
+    status="⚠️ Not published: could not check the change. It is on branch $BRANCH for review."
+  elif [ "$count" -eq 0 ] || [ -z "$head" ]; then
     status="No changes were made to the site."
   elif [ "$count" -ge 300 ]; then # the compare API lists at most 300 files
     status="⚠️ Not published: the change is too large to check automatically. It is on branch $BRANCH for review."
   elif [ -n "$outside" ]; then
     status="⚠️ Not published: the change touched files outside public/ ($(echo "$outside" | tr '\n' ' ')). It is on branch $BRANCH for review."
-  elif gh api "repos/$R/merges" -f base=main -f head="$BRANCH" -f commit_message="Admin chatbot: publish $BRANCH" >/dev/null; then
+  elif gh api "repos/$R/merges" -f base=main -f head="$head" -f commit_message="Admin chatbot: publish $BRANCH" >/dev/null; then
     status="✅ Published to the live site. It updates in about a minute."
     gh api -X DELETE "repos/$R/git/refs/heads/$BRANCH" >/dev/null 2>&1 || true
   else
