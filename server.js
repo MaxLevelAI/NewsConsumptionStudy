@@ -1,4 +1,4 @@
-// Local development server: `node server.js`. On Vercel, public/ is served statically and api/index.js handles the rest.
+// The app server: `node server.js` locally; Vercel also runs this file as the app (zero-config Node server).
 // Env: PORT (default 3000), ADMIN_PASSWORD, DATA_FILE (default ./data/responses.json)
 const http = require('node:http');
 const fs = require('node:fs');
