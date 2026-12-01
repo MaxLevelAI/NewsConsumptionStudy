@@ -1,6 +1,7 @@
 # Admin chatbot: the admin page opens a "site-edit" issue (or comments on it) mentioning @claude.
-# Claude Code runs on your Claude Pro/Max plan, edits files on a branch, then publish.sh merges it into main
-# (only if it touched nothing outside public/) so Vercel redeploys, and posts this run's usage on the issue.
+# Job 1 runs Claude Code on your Claude Pro/Max plan; it edits files on a branch.
+# Job 2 checks out main fresh (so nothing Claude wrote can change the gate) and runs publish.sh, which merges the
+# branch into main only if every change is under public/, so Vercel redeploys, then posts this run's usage on the issue.
 name: Admin chatbot
 
 on:
@@ -24,7 +25,10 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-      id-token: write
+      id-token: write # used by the action to get the Claude GitHub app's token
+    outputs:
+      branch: ${{ steps.claude.outputs.branch_name }}
+      usage: ${{ steps.usage.outputs.json }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -36,12 +40,42 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: --model claude-opus-5 --effort medium --max-turns 40 --allowedTools "WebFetch"
+          # The repo is public: only the owner's and bots' comments reach Claude, not strangers'.
+          include_comments_by_actor: ${{ github.repository_owner }},claude[bot],github-actions[bot]
 
-      - name: Publish to the live site and report usage
+      - name: Read usage
+        id: usage
         if: always()
         env:
-          GH_TOKEN: ${{ github.token }}
-          BRANCH: ${{ steps.claude.outputs.branch_name }}
           EXEC: ${{ steps.claude.outputs.execution_file }}
+        run: |
+          u=""
+          if [ -n "$EXEC" ] && [ -f "$EXEC" ]; then
+            u=$(jq -c '[.[] | select(.type == "result")] | last | {
+              cost: (.total_cost_usd // 0),
+              tokens: ((.usage.input_tokens // 0) + (.usage.output_tokens // 0) + (.usage.cache_read_input_tokens // 0) + (.usage.cache_creation_input_tokens // 0)),
+              seconds: (((.duration_ms // 0) / 1000) | floor)
+            }' "$EXEC" 2>/dev/null || true)
+          fi
+          if [ -z "$u" ] || [ "$u" = "null" ]; then u='{"cost":0,"tokens":0,"seconds":0}'; fi
+          echo "json=$u" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: claude
+    if: always() && needs.claude.result != 'skipped'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Publish to the live site and report usage
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ needs.claude.outputs.branch }}
+          USAGE: ${{ needs.claude.outputs.usage }}
           ISSUE: ${{ github.event.issue.number }}
         run: bash .github/publish.sh
