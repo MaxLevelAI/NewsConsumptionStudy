@@ -8,9 +8,12 @@ status="No changes were made to the site."
 
 if [ -n "${BRANCH:-}" ]; then
   # Fail closed: merge only when the compare succeeded and every check below passed.
-  cmp=$(gh api "repos/$R/compare/main...$BRANCH" 2>/dev/null) || cmp=""
+  # Pin the branch tip once; the same commit is checked and merged, so later pushes can't slip in.
+  head=$(gh api "repos/$R/git/ref/heads/$BRANCH" --jq '.object.sha' 2>/dev/null || true)
+  [[ "$head" =~ ^[0-9a-f]{40}$ ]] || head=""
+  cmp=""
+  [ -n "$head" ] && { cmp=$(gh api "repos/$R/compare/main...$head" 2>/dev/null) || cmp=""; }
   count=$(echo "$cmp" | jq -r '.files | length' 2>/dev/null || true)
-  head=$(echo "$cmp" | jq -r '.commits[-1].sha // empty' 2>/dev/null || true)
   # Every path the change touches, including the old name of renamed files.
   outside=$(echo "$cmp" | jq -r '.files[] | .filename, (.previous_filename // empty)' 2>/dev/null | grep -v '^public/' || true)
   if [ -z "$cmp" ] || ! [[ "$count" =~ ^[0-9]+$ ]]; then
