@@ -5,30 +5,32 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>News and Information Study</title>
 <style>
-  :root { --ink:#1b1f24; --muted:#5b6470; --line:#dde1e6; --accent:#2457c5; --bg:#f6f7f9; }
+  :root { --ink:#e8f5e9; --muted:#8aa88f; --line:#1f3a24; --accent:#2fd45e; --bg:#000000; --card:#0c110d; }
   * { box-sizing:border-box }
   body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif }
   main { max-width:680px; margin:0 auto; padding:32px 20px 64px }
-  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:28px }
   h1 { font-size:1.5rem; margin:0 0 12px } h2 { font-size:1.05rem; margin:22px 0 6px }
   p, li { margin:0 0 10px } .muted { color:var(--muted); font-size:.92rem }
+  a { color:var(--accent) }
   .progress { height:6px; background:var(--line); border-radius:3px; margin-bottom:18px; overflow:hidden }
   .progress div { height:100%; background:var(--accent); transition:width .3s }
   .outlet { display:inline-block; font-weight:700; font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px }
   .stat { font-size:1.35rem; line-height:1.4; font-weight:600; margin:0 0 24px }
   .topic { font-size:.85rem; color:var(--muted) }
   .chart { margin:0 0 22px } .chart figcaption { font-size:.88rem; color:var(--muted); margin-bottom:6px } .chart svg { width:100%; height:auto; display:block }
-  .verify { background:#f1f5fd; border:1px solid #cfdcf5; border-radius:10px; padding:16px; margin:0 0 20px }
+  .verify { background:#0f1f13; border:1px solid #2a5c36; border-radius:10px; padding:16px; margin:0 0 20px }
   .row { display:flex; gap:12px; flex-wrap:wrap }
   button { font:inherit; border-radius:8px; padding:11px 20px; cursor:pointer; border:1px solid var(--accent) }
-  button.primary { background:var(--accent); color:#fff } button.secondary { background:#fff; color:var(--accent) }
+  button.primary { background:var(--accent); color:#04130a } button.secondary { background:transparent; color:var(--accent) }
   button:disabled { opacity:.45; cursor:not-allowed }
-  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #9bb7ee; outline-offset:2px }
-  label { display:block; margin:6px 0 } input[type=text], input[type=number], select { font:inherit; padding:9px 10px; border:1px solid #b9c0c9; border-radius:8px; width:100% }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #7ff0a4; outline-offset:2px }
+  label { display:block; margin:6px 0 } input[type=text], input[type=number], select { font:inherit; padding:9px 10px; border:1px solid #2a5c36; border-radius:8px; width:100%; background:#060a07; color:var(--ink) }
+  input[type=checkbox], input[type=radio] { accent-color:var(--accent) }
   fieldset { border:0; padding:0; margin:0 0 18px } legend { font-weight:600; margin-bottom:6px }
   .check label { display:flex; gap:10px; align-items:flex-start } .check input { margin-top:6px }
-  .error { color:#b42318; font-size:.92rem; min-height:1.2em }
-  .id { font-family:ui-monospace,monospace; font-weight:700; background:#eef1f5; padding:2px 8px; border-radius:6px }
+  .error { color:#ff8a80; font-size:.92rem; min-height:1.2em }
+  .id { font-family:ui-monospace,monospace; font-weight:700; background:#13251a; padding:2px 8px; border-radius:6px }
 </style>
 </head>
 <body>
@@ -124,9 +126,9 @@ function chart(c) { // simple bar chart, zero baseline, last bar highlighted
   const W = 600, H = 220, top = 24, bottom = 28, n = c.points.length, bw = W / n, max = Math.max(...c.points.map(p => p[1]));
   const bars = c.points.map(([x, v], i) => {
     const h = (v / max) * (H - top - bottom), X = i * bw + bw * 0.15, Y = H - bottom - h, last = i === n - 1;
-    return `<rect x="${X}" y="${Y}" width="${bw * 0.7}" height="${h}" rx="3" fill="${last ? 'var(--accent)' : '#b9c7e6'}"/>
-      <text x="${X + bw * 0.35}" y="${Y - 6}" text-anchor="middle" font-size="13" font-weight="${last ? 700 : 400}" fill="#1b1f24">${fmt(v, c.unit)}</text>
-      <text x="${X + bw * 0.35}" y="${H - 8}" text-anchor="middle" font-size="13" fill="#5b6470">${esc(x)}</text>`;
+    return `<rect x="${X}" y="${Y}" width="${bw * 0.7}" height="${h}" rx="3" fill="${last ? 'var(--accent)' : '#1d6b33'}"/>
+      <text x="${X + bw * 0.35}" y="${Y - 6}" text-anchor="middle" font-size="13" font-weight="${last ? 700 : 400}" fill="#e8f5e9">${fmt(v, c.unit)}</text>
+      <text x="${X + bw * 0.35}" y="${H - 8}" text-anchor="middle" font-size="13" fill="#8aa88f">${esc(x)}</text>`;
   }).join('');
   return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}: ${c.points.map(p => `${p[0]} ${fmt(p[1], c.unit)}`).join(', ')}">${bars}</svg></figure>`;
