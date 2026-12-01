@@ -1,44 +1,106 @@
 <!-- Admin chatbot widget, appended to the admin page -->
 <style>
 #cb-toggle{position:fixed;right:20px;bottom:20px;background:#2457c5;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:600 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-#cb{position:fixed;right:20px;bottom:76px;width:min(380px,calc(100vw - 40px));height:min(520px,calc(100vh - 110px));background:#fff;border:1px solid #ccd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}
+#cb{position:fixed;right:20px;bottom:76px;width:min(400px,calc(100vw - 40px));height:min(600px,calc(100vh - 110px));background:#fff;border:1px solid #ccd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}
 #cb.open{display:flex}
-#cb header{padding:10px 14px;background:#f2f4f8;font-weight:600;border-bottom:1px solid #dde}
-#cb header small{display:block;font-weight:400;color:#667;margin-top:2px}
+#cb header{padding:10px 14px;background:#f2f4f8;border-bottom:1px solid #dde}
+#cb header b{display:block}#cb header small{display:block;color:#556;margin-top:3px;line-height:1.35}
+#cb-usage{font-size:12px;color:#334;margin-top:6px;display:grid;grid-template-columns:auto 1fr;gap:2px 8px}
 #cb-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.cb-m{padding:8px 11px;border-radius:10px;max-width:88%;white-space:pre-wrap;line-height:1.4}
-.cb-user{align-self:flex-end;background:#2457c5;color:#fff}.cb-assistant{align-self:flex-start;background:#eef1f6}.cb-wait{color:#667;font-style:italic}
-#cb form{display:flex;gap:6px;padding:10px;border-top:1px solid #dde}
-#cb textarea{flex:1;resize:none;font:inherit;padding:8px;border:1px solid #bbc;border-radius:8px;height:44px}
-#cb form button{background:#2457c5;color:#fff;border:0;border-radius:8px;padding:0 14px}
+.cb-m{padding:8px 11px;border-radius:10px;max-width:90%;white-space:pre-wrap;line-height:1.4;overflow-wrap:anywhere}
+.cb-user{align-self:flex-end;background:#2457c5;color:#fff}.cb-bot{align-self:flex-start;background:#eef1f6}.cb-wait{color:#667;font-style:italic}
+.cb-m img{max-width:100%;border-radius:6px;display:block;margin-top:6px}.cb-m a{color:inherit}
+#cb-files{display:flex;gap:6px;flex-wrap:wrap;padding:0 10px}#cb-files span{font-size:12px;background:#eef1f6;border-radius:6px;padding:3px 6px}
+#cb form{display:flex;gap:6px;padding:10px;border-top:1px solid #dde;align-items:flex-end}
+#cb textarea{flex:1;resize:none;font:inherit;padding:8px;border:1px solid #bbc;border-radius:8px;height:56px}
+#cb form button,#cb label.cb-attach{background:#2457c5;color:#fff;border:0;border-radius:8px;padding:9px 12px;cursor:pointer;font:inherit}
+#cb label.cb-attach{background:#eef1f6;color:#223}
+#cb-new{background:none;border:0;color:#2457c5;cursor:pointer;padding:0;font:inherit;font-size:12px;margin-top:4px}
 </style>
 <button id="cb-toggle" aria-expanded="false" aria-controls="cb">Edit site with AI</button>
 <section id="cb" aria-label="Site editing assistant">
-  <header>Site editing assistant<small>Describe a change to the study pages. Changes go live in about a minute.</small></header>
+  <header><b>Site editing assistant</b>
+    <small>Claude Opus 5 (medium effort), running on your Claude plan. Describe a change; you can paste links and attach images. Each request takes 1–3 minutes and goes live automatically.</small>
+    <div id="cb-usage" aria-live="polite"></div>
+    <button id="cb-new" type="button">Start a new conversation</button>
+  </header>
   <div id="cb-log" aria-live="polite"></div>
-  <form id="cb-form"><textarea id="cb-in" placeholder="e.g. Make the Verify button green" aria-label="Message"></textarea><button>Send</button></form>
+  <div id="cb-files"></div>
+  <form id="cb-form">
+    <label class="cb-attach" title="Attach images">📎<input id="cb-img" type="file" accept="image/png,image/jpeg,image/gif,image/webp" multiple hidden></label>
+    <textarea id="cb-in" placeholder="e.g. Put this logo at the top of the consent page" aria-label="Message"></textarea>
+    <button id="cb-send">Send</button>
+  </form>
 </section>
 <script>
 (() => {
-  const box = document.getElementById('cb'), log = document.getElementById('cb-log'), input = document.getElementById('cb-in'), toggle = document.getElementById('cb-toggle');
-  const history = JSON.parse(sessionStorage.getItem('cb-history') || '[]');
-  const add = (role, text) => { const d = document.createElement('div'); d.className = 'cb-m cb-' + role; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
-  history.forEach(m => add(m.role, m.content));
-  toggle.onclick = () => { const open = box.classList.toggle('open'); toggle.setAttribute('aria-expanded', open); if (open) input.focus(); };
-  input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('cb-form').requestSubmit(); } };
-  document.getElementById('cb-form').onsubmit = async e => {
-    e.preventDefault();
-    const text = input.value.trim(); if (!text) return;
-    input.value = ''; history.push({ role: 'user', content: text }); add('user', text);
-    const wait = add('assistant', 'Working on it…'); wait.classList.add('cb-wait');
+  const $ = id => document.getElementById(id);
+  const box = $('cb'), log = $('cb-log'), input = $('cb-in'), fileInput = $('cb-img');
+  let state = JSON.parse(localStorage.getItem('cb-state') || '{"issue":null,"log":[]}'), files = [], polling = null;
+  const save = () => localStorage.setItem('cb-state', JSON.stringify(state));
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Escaped text with links and markdown images made clickable/visible.
+  const render = s => esc(s)
+    .replace(/!\[[^\]]*\]\((https:\/\/[^\s)]+)\)/g, '<img src="$1" alt="">')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|\s)(https:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+  function add(role, html) { const d = document.createElement('div'); d.className = 'cb-m cb-' + role; d.innerHTML = html; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; }
+  function redraw() { log.innerHTML = ''; state.log.forEach(m => add(m.role, m.html)); }
+
+  async function loadUsage() {
     try {
-      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
-      const data = await r.json();
-      const reply = r.ok ? data.reply : 'Error: ' + (data.error || r.status);
-      wait.remove(); add('assistant', reply);
-      if (r.ok) history.push({ role: 'assistant', content: reply }); else history.pop();
-    } catch (x) { wait.remove(); add('assistant', 'Error: ' + x.message); history.pop(); }
-    sessionStorage.setItem('cb-history', JSON.stringify(history));
+      const r = await fetch('/admin/usage'), u = await r.json();
+      const fmt = t => `${t.runs} request${t.runs === 1 ? '' : 's'} · ${t.tokens.toLocaleString()} tokens · ≈$${t.cost.toFixed(2)} at API prices`;
+      $('cb-usage').innerHTML = u.error ? esc(u.error) : `<span>Last 5 hours:</span><span>${fmt(u.h5)}</span><span>Last 7 days:</span><span>${fmt(u.d7)}</span>
+        <span></span><span style="color:#667">Your exact plan limits are shown at claude.ai → Settings → Usage.</span>`;
+    } catch { $('cb-usage').textContent = 'Usage unavailable.'; }
+  }
+
+  function poll(since) {
+    clearInterval(polling);
+    const wait = add('bot cb-wait', 'Claude is working… (1–3 minutes)');
+    const tick = async () => {
+      try {
+        const r = await fetch(`/admin/chat?issue=${state.issue}&since=${encodeURIComponent(since)}`), d = await r.json();
+        if (d.error) throw new Error(d.error);
+        if (!d.done) return;
+        clearInterval(polling); polling = null; wait.remove();
+        const html = d.replies.map(x => render(x.body)).join('\n\n') + `\n\n<a href="${esc(d.url)}" target="_blank" rel="noopener">Full details</a>`;
+        state.log.push({ role: 'bot', html }); state.pending = null; save(); add('bot', html); loadUsage();
+      } catch (x) { wait.textContent = 'Still waiting… (' + x.message + ')'; }
+    };
+    polling = setInterval(tick, 10000); tick();
+  }
+
+  fileInput.onchange = () => {
+    files = [...fileInput.files].slice(0, 3);
+    $('cb-files').innerHTML = files.map(f => `<span>${esc(f.name)}${f.size > 1e6 ? ' (too big, max 1 MB)' : ''}</span>`).join('');
   };
+  const toB64 = f => new Promise((ok, bad) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = bad; r.readAsDataURL(f); });
+
+  $('cb-toggle').onclick = () => { const open = box.classList.toggle('open'); $('cb-toggle').setAttribute('aria-expanded', open); if (open) { input.focus(); loadUsage(); } };
+  $('cb-new').onclick = () => { clearInterval(polling); state = { issue: null, log: [] }; save(); redraw(); };
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('cb-form').requestSubmit(); } };
+  $('cb-form').onsubmit = async e => {
+    e.preventDefault();
+    if (polling) return alert('Please wait for Claude to finish the current request.');
+    const text = input.value.trim();
+    if (!text && !files.length) return;
+    if (files.some(f => f.size > 1e6)) return alert('Each image must be under 1 MB.');
+    $('cb-send').disabled = true;
+    try {
+      const images = await Promise.all(files.map(async f => ({ type: f.type, data: await toB64(f) })));
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: text, issue: state.issue, images }) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || r.status);
+      const html = render(text) + (files.length ? `\n📎 ${files.length} image${files.length > 1 ? 's' : ''} attached` : '');
+      state.issue = d.issue; state.pending = d.since; state.log.push({ role: 'user', html }); save(); add('user', html);
+      input.value = ''; files = []; fileInput.value = ''; $('cb-files').innerHTML = '';
+      poll(d.since);
+    } catch (x) { add('bot', 'Error: ' + esc(x.message)); }
+    $('cb-send').disabled = false;
+  };
+  redraw();
+  if (state.pending) poll(state.pending); // resume waiting after a page reload
 })();
 </script>

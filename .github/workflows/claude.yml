@@ -1,0 +1,47 @@
+# Admin chatbot: the admin page opens a "site-edit" issue (or comments on it) mentioning @claude.
+# Claude Code runs on your Claude Pro/Max plan, edits files on a branch, then publish.sh merges it into main
+# (only if it touched nothing outside public/) so Vercel redeploys, and posts this run's usage on the issue.
+name: Admin chatbot
+
+on:
+  issues:
+    types: [opened]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: site-edit
+  cancel-in-progress: false
+
+jobs:
+  claude:
+    if: |
+      contains(github.event.issue.labels.*.name, 'site-edit') && (
+        (github.event_name == 'issues' && contains(github.event.issue.body, '@claude')) ||
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code
+        id: claude
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: --model claude-opus-5 --effort medium --max-turns 40 --allowedTools "WebFetch"
+
+      - name: Publish to the live site and report usage
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ steps.claude.outputs.branch_name }}
+          EXEC: ${{ steps.claude.outputs.execution_file }}
+          ISSUE: ${{ github.event.issue.number }}
+        run: bash .github/publish.sh

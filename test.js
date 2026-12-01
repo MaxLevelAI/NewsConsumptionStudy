@@ -25,7 +25,7 @@ setTimeout(async () => {
     await fetch(base + '/admin/delete', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'id=' + id, redirect: 'manual' });
     assert(!(await (await fetch(base + '/admin.csv', { headers: auth })).text()).includes('Jane'), 'delete works');
     const chat = await (await fetch(base + '/admin/chat', { method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: [{ role: 'user', content: 'hi' }] }) })).json();
-    assert(chat.reply, 'chat endpoint answers');
+    assert(chat.error?.includes('GITHUB_TOKEN'), 'chat explains missing setup');
     assert.equal((await fetch(base + '/admin/delete', { method: 'POST', headers: { ...auth, Origin: 'https://evil.example' }, body: 'id=x' })).status, 403, 'cross-site POST blocked');
     await post('/api/start', { signature: '=HYPERLINK("x")', agree: true, ageConfirmed: true });
     assert((await (await fetch(base + '/admin.csv', { headers: auth })).text()).includes(`"'=HYPERLINK`), 'CSV formula neutralized');
