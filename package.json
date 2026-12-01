@@ -1,0 +1,7 @@
+{
+  "name": "news-consumption-study",
+  "private": true,
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "@anthropic-ai/sdk": "^1.15.0" }
+}

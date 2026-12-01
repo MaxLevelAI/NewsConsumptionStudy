@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "study", "runtimeExecutable": "node", "runtimeArgs": ["server.js"], "port": 3000, "env": { "ADMIN_PASSWORD": "changeme" } }
+  ]
+}

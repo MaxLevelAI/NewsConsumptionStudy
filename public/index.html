@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News and Information Study</title>
+<style>
+  :root { --ink:#1b1f24; --muted:#5b6470; --line:#dde1e6; --accent:#2457c5; --bg:#f6f7f9; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif }
+  main { max-width:680px; margin:0 auto; padding:32px 20px 64px }
+  .card { background:#fff; border:1px solid var(--line); border-radius:12px; padding:28px }
+  h1 { font-size:1.5rem; margin:0 0 12px } h2 { font-size:1.05rem; margin:22px 0 6px }
+  p, li { margin:0 0 10px } .muted { color:var(--muted); font-size:.92rem }
+  .progress { height:6px; background:var(--line); border-radius:3px; margin-bottom:18px; overflow:hidden }
+  .progress div { height:100%; background:var(--accent); transition:width .3s }
+  .outlet { display:inline-block; font-weight:700; font-size:.85rem; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); margin-bottom:10px }
+  .stat { font-size:1.35rem; line-height:1.4; font-weight:600; margin:0 0 24px }
+  .topic { font-size:.85rem; color:var(--muted) }
+  .chart { margin:0 0 22px } .chart figcaption { font-size:.88rem; color:var(--muted); margin-bottom:6px } .chart svg { width:100%; height:auto; display:block }
+  .verify { background:#f1f5fd; border:1px solid #cfdcf5; border-radius:10px; padding:16px; margin:0 0 20px }
+  .row { display:flex; gap:12px; flex-wrap:wrap }
+  button { font:inherit; border-radius:8px; padding:11px 20px; cursor:pointer; border:1px solid var(--accent) }
+  button.primary { background:var(--accent); color:#fff } button.secondary { background:#fff; color:var(--accent) }
+  button:disabled { opacity:.45; cursor:not-allowed }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #9bb7ee; outline-offset:2px }
+  label { display:block; margin:6px 0 } input[type=text], input[type=number], select { font:inherit; padding:9px 10px; border:1px solid #b9c0c9; border-radius:8px; width:100% }
+  fieldset { border:0; padding:0; margin:0 0 18px } legend { font-weight:600; margin-bottom:6px }
+  .check label { display:flex; gap:10px; align-items:flex-start } .check input { margin-top:6px }
+  .error { color:#b42318; font-size:.92rem; min-height:1.2em }
+  .id { font-family:ui-monospace,monospace; font-weight:700; background:#eef1f5; padding:2px 8px; border-radius:6px }
+</style>
+</head>
+<body>
+<main><div class="card" id="app" aria-live="polite"></div></main>
+
+<script>
+const RESEARCHER = { name: 'Julian Colon Munoz', email: 'Caribejcm@gmail.com', teacher: 'Jaime Clancy', teacherEmail: 'jaime.clancy@ocps.net' };
+const app = document.getElementById('app');
+const state = { id: null, stats: [], i: 0, verified: false };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+async function post(url, body) {
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Something went wrong. Please try again.');
+  return r.json();
+}
+function show(html) { app.innerHTML = html; window.scrollTo(0, 0); app.querySelector('h1, .stat')?.focus?.(); }
+
+// Each person sees 5 CNN and 5 Fox labels, split across both parties' stats, in random order.
+function assign(stats) {
+  const dem = shuffle(stats.filter(s => s.lean === 'Democratic')), rep = shuffle(stats.filter(s => s.lean === 'Republican'));
+  const k = Math.random() < 0.5 ? 2 : 3; // dem stats labeled CNN; rep gets 5-k CNN so totals stay 5/5
+  dem.forEach((s, i) => s.outlet = i < k ? 'CNN' : 'Fox News');
+  rep.forEach((s, i) => s.outlet = i < 5 - k ? 'CNN' : 'Fox News');
+  return shuffle([...dem, ...rep]);
+}
+
+function consent() {
+  show(`
+  <h1>Consent to Participate in a Research Study</h1>
+  <p class="muted">Olympia High School research project · Please read carefully before agreeing.</p>
+  <h2>Who is doing this study</h2>
+  <p>This study is conducted by ${RESEARCHER.name}, a student at Olympia High School (Orange County Public Schools, Florida), under the supervision of ${RESEARCHER.teacher}. It has been reviewed by the Olympia High School Institutional Review Board.</p>
+  <h2>Why this data is being collected</h2>
+  <p>The purpose of this study is to learn how young adults ages 18 to 25 read and evaluate political information they see in the news.</p>
+  <h2>What you will do</h2>
+  <p>You will read 10 short statistics, each on its own page. For each one you can choose to check its source or move on. At the end you will answer a few questions about yourself and your news habits. The study takes about 5 to 10 minutes.</p>
+  <h2>What data will be collected</h2>
+  <ul>
+    <li>Your typed signature and the date you give consent</li>
+    <li>Which statistics you choose to check and which you skip</li>
+    <li>Your age, political affiliation, how often you follow the news, and where you get your news</li>
+  </ul>
+  <p>No email address, location, or other contact information is collected. Every question after this page is optional.</p>
+  <h2>Who will see your information</h2>
+  <p>Your responses will be seen only by the researcher, ${RESEARCHER.name}, and the supervising teacher, ${RESEARCHER.teacher}, at Olympia High School, and the Olympia High School Institutional Review Board if it asks to review the study. Results will be reported only as group totals and percentages. No individual, school, or the district will be identifiable in the final report.</p>
+  <h2>Feedback you will receive</h2>
+  <p>At the end you will see a debriefing page that explains the full purpose of the study. You may contact the researcher to request a summary of the final results.</p>
+  <h2>Your participation is voluntary</h2>
+  <p>Taking part is completely voluntary. Choosing to participate or not will not affect any grades, employment, or evaluation. You may stop at any time by closing this page, and you may withdraw your consent at any time, even after finishing, without any penalty. To withdraw after finishing, email the researcher your participant ID (shown at the end) and your data will be deleted.</p>
+  <h2>Questions</h2>
+  <p>Researcher: ${RESEARCHER.name}, <a href="mailto:${RESEARCHER.email}">${RESEARCHER.email}</a><br>
+  Supervising teacher: ${RESEARCHER.teacher}, <a href="mailto:${RESEARCHER.teacherEmail}">${RESEARCHER.teacherEmail}</a></p>
+
+  <form id="f" novalidate>
+    <h2>Your consent</h2>
+    <div class="check">
+      <label><input type="checkbox" id="age"> I confirm that I am between 18 and 25 years old.</label>
+      <label><input type="checkbox" id="agree"> I have read this form, I understand it, and I voluntarily agree to take part in this study.</label>
+    </div>
+    <label for="sig" style="margin-top:14px">Signature: type your full name</label>
+    <input type="text" id="sig" autocomplete="name" maxlength="100">
+    <p class="muted">Date: ${new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' })}</p>
+    <p class="error" id="err" role="alert"></p>
+    <div class="row"><button class="primary" type="submit">I agree, begin the study</button></div>
+  </form>`);
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const err = document.getElementById('err'), sig = document.getElementById('sig').value.trim();
+    if (!document.getElementById('age').checked) return err.textContent = 'You must be 18 to 25 years old to take part.';
+    if (!document.getElementById('agree').checked) return err.textContent = 'Please check the consent box to continue.';
+    if (sig.length < 2) return err.textContent = 'Please type your full name as your signature.';
+    try {
+      const { id } = await post('/api/start', { signature: sig, agree: true, ageConfirmed: true });
+      state.id = id;
+      state.stats = assign(await (await fetch('/stats.json')).json());
+      instructions();
+    } catch (x) { err.textContent = x.message; }
+  };
+}
+
+function instructions() {
+  show(`<h1>Instructions</h1>
+  <p>You will see 10 statistics that appeared in the news, one at a time.</p>
+  <p>For each one, you can click <b>Verify this statistic</b> to see where the number comes from, or click <b>Next statistic</b> to move on. There is no right or wrong choice. Just do what you would normally do.</p>
+  <div class="row"><button class="primary" id="go">Start</button></div>`);
+  document.getElementById('go').onclick = statPage;
+}
+
+const fmt = (v, u) => (u.startsWith('$') ? '$' : '') + v.toLocaleString() + (u === '$T' ? 'T' : u === '%' || u === '°C' ? u : '');
+function chart(c) { // simple bar chart, zero baseline, last bar highlighted
+  if (!c) return '';
+  const W = 600, H = 220, top = 24, bottom = 28, n = c.points.length, bw = W / n, max = Math.max(...c.points.map(p => p[1]));
+  const bars = c.points.map(([x, v], i) => {
+    const h = (v / max) * (H - top - bottom), X = i * bw + bw * 0.15, Y = H - bottom - h, last = i === n - 1;
+    return `<rect x="${X}" y="${Y}" width="${bw * 0.7}" height="${h}" rx="3" fill="${last ? 'var(--accent)' : '#b9c7e6'}"/>
+      <text x="${X + bw * 0.35}" y="${Y - 6}" text-anchor="middle" font-size="13" font-weight="${last ? 700 : 400}" fill="#1b1f24">${fmt(v, c.unit)}</text>
+      <text x="${X + bw * 0.35}" y="${H - 8}" text-anchor="middle" font-size="13" fill="#5b6470">${esc(x)}</text>`;
+  }).join('');
+  return `<figure class="chart"><figcaption>${esc(c.title)}</figcaption>
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(c.title)}: ${c.points.map(p => `${p[0]} ${fmt(p[1], c.unit)}`).join(', ')}">${bars}</svg></figure>`;
+}
+
+function statPage() {
+  const s = state.stats[state.i]; state.verified = false;
+  show(`<div class="progress" aria-hidden="true"><div style="width:${(state.i / 10) * 100}%"></div></div>
+  <p class="muted">Statistic ${state.i + 1} of 10 · <span class="topic">${esc(s.topic)}</span></p>
+  <span class="outlet">Reported by ${esc(s.outlet)}</span>
+  <p class="stat" tabindex="-1">“${esc(s.text)}”</p>
+  ${chart(s.chart)}
+  <div id="v"></div>
+  <p class="error" id="err" role="alert"></p>
+  <div class="row">
+    <button class="secondary" id="verify">Verify this statistic</button>
+    <button class="primary" id="next">${state.i === 9 ? 'Finish' : 'Next statistic'}</button>
+  </div>`);
+  document.getElementById('verify').onclick = () => {
+    state.verified = true;
+    document.getElementById('verify').disabled = true;
+    document.getElementById('v').innerHTML = `<div class="verify"><b>Official source:</b> ${esc(s.source)}<br>
+      <b>Data:</b> ${esc(s.report)}<br>
+      <a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Open the official source ↗</a></div>`;
+  };
+  document.getElementById('next').onclick = async () => {
+    try {
+      await post('/api/answer', { id: state.id, statId: s.id, outlet: s.outlet, verified: state.verified, order: state.i + 1 });
+      state.i++;
+      state.i < 10 ? statPage() : survey();
+    } catch (x) { document.getElementById('err').textContent = x.message; }
+  };
+}
+
+const radios = (name, opts) => opts.map(o => `<label><input type="radio" name="${name}" value="${esc(o)}"> ${esc(o)}</label>`).join('');
+function survey() {
+  show(`<h1>A few questions about you</h1>
+  <p class="muted">All questions are optional.</p>
+  <form id="f">
+    <fieldset><legend><label for="age" style="margin:0">Your age</label></legend><input type="number" id="age" min="18" max="25" style="max-width:120px"></fieldset>
+    <fieldset><legend>Which political party do you identify with most?</legend>${radios('affiliation', ['Republican', 'Democrat', 'Independent', 'Other', 'Prefer not to say'])}</fieldset>
+    <fieldset><legend>Which news channel do you watch more often?</legend>${radios('watchesMore', ['CNN', 'Fox News', 'Both about equally', 'Neither'])}</fieldset>
+    <fieldset><legend>How often do you follow the news?</legend>${radios('newsFrequency', ['Every day', 'A few times a week', 'About once a week', 'Rarely', 'Never'])}</fieldset>
+    <fieldset class="check"><legend>Where do you get your news? (choose all that apply)</legend>
+      ${['TV news', 'Social media (TikTok, Instagram, X, YouTube, etc.)', 'News websites or apps', 'Podcasts', 'Newspapers or magazines', 'Friends and family']
+        .map(o => `<label><input type="checkbox" name="src" value="${esc(o)}"> ${esc(o)}</label>`).join('')}
+      <label for="other" style="margin-top:8px">Other (please specify)</label><input type="text" id="other" maxlength="100">
+    </fieldset>
+    <p class="error" id="err" role="alert"></p>
+    <div class="row"><button class="primary" type="submit">Submit</button></div>
+  </form>`);
+  document.getElementById('f').onsubmit = async e => {
+    e.preventDefault();
+    const f = e.target, val = n => f.querySelector(`input[name="${n}"]:checked`)?.value || '';
+    try {
+      await post('/api/survey', {
+        id: state.id, age: document.getElementById('age').value, affiliation: val('affiliation'), watchesMore: val('watchesMore'),
+        newsFrequency: val('newsFrequency'), newsSources: [...f.querySelectorAll('input[name=src]:checked')].map(x => x.value),
+        otherSource: document.getElementById('other').value,
+      });
+      debrief();
+    } catch (x) { document.getElementById('err').textContent = x.message; }
+  };
+}
+
+function debrief() {
+  show(`<h1>Thank you! Here is what this study was about</h1>
+  <p>This study looks at whether young adults are more or less likely to fact-check a political statistic depending on which news outlet it is credited to, and whether that changes with their own political views and the news channels they watch.</p>
+  <h2>Important: the news outlet labels were not real</h2>
+  <p>Every statistic you saw is real data from an official government source, such as the U.S. Census Bureau, the Bureau of Labor Statistics, the CDC, NASA, and the U.S. Treasury. However, <b>the labels saying “Reported by CNN” or “Reported by Fox News” were assigned at random by the study.</b> They do not mean that CNN or Fox News actually reported these numbers. Another participant may have seen the same statistic credited to the other outlet.</p>
+  <p>We could not tell you this at the start, because knowing it might have changed how you responded. Neither CNN nor Fox News is involved in or connected to this study.</p>
+  <h2>Why it matters</h2>
+  <p>Many people accept the first version of a number they see without checking where it came from. Checking the original source, especially for political statistics, is one of the simplest ways to avoid being misled.</p>
+  <h2>Your participant ID</h2>
+  <p><span class="id">${esc(state.id)}</span></p>
+  <p>Your answers have been saved. If you would like to withdraw now that you know the full purpose of the study, email <a href="mailto:${RESEARCHER.email}">${RESEARCHER.email}</a> with this ID and your data will be deleted, with no penalty. You can also email to ask for a summary of the results.</p>
+  <p class="muted">You may now close this page.</p>`);
+}
+
+consent();
+</script>
+</body>
+</html>

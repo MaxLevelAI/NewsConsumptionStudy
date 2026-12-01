@@ -1,0 +1,10 @@
+{
+  "outputDirectory": "public",
+  "functions": { "api/index.js": { "includeFiles": "{lib,public}/**" } },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index" },
+    { "source": "/admin", "destination": "/api/index" },
+    { "source": "/admin/(.*)", "destination": "/api/index" },
+    { "source": "/admin.csv", "destination": "/api/index" }
+  ]
+}

@@ -1,0 +1,44 @@
+<!-- Admin chatbot widget, appended to the admin page -->
+<style>
+#cb-toggle{position:fixed;right:20px;bottom:20px;background:#2457c5;color:#fff;border:0;border-radius:24px;padding:12px 18px;font:600 14px system-ui;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#cb{position:fixed;right:20px;bottom:76px;width:min(380px,calc(100vw - 40px));height:min(520px,calc(100vh - 110px));background:#fff;border:1px solid #ccd;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden}
+#cb.open{display:flex}
+#cb header{padding:10px 14px;background:#f2f4f8;font-weight:600;border-bottom:1px solid #dde}
+#cb header small{display:block;font-weight:400;color:#667;margin-top:2px}
+#cb-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cb-m{padding:8px 11px;border-radius:10px;max-width:88%;white-space:pre-wrap;line-height:1.4}
+.cb-user{align-self:flex-end;background:#2457c5;color:#fff}.cb-assistant{align-self:flex-start;background:#eef1f6}.cb-wait{color:#667;font-style:italic}
+#cb form{display:flex;gap:6px;padding:10px;border-top:1px solid #dde}
+#cb textarea{flex:1;resize:none;font:inherit;padding:8px;border:1px solid #bbc;border-radius:8px;height:44px}
+#cb form button{background:#2457c5;color:#fff;border:0;border-radius:8px;padding:0 14px}
+</style>
+<button id="cb-toggle" aria-expanded="false" aria-controls="cb">Edit site with AI</button>
+<section id="cb" aria-label="Site editing assistant">
+  <header>Site editing assistant<small>Describe a change to the study pages. Changes go live in about a minute.</small></header>
+  <div id="cb-log" aria-live="polite"></div>
+  <form id="cb-form"><textarea id="cb-in" placeholder="e.g. Make the Verify button green" aria-label="Message"></textarea><button>Send</button></form>
+</section>
+<script>
+(() => {
+  const box = document.getElementById('cb'), log = document.getElementById('cb-log'), input = document.getElementById('cb-in'), toggle = document.getElementById('cb-toggle');
+  const history = JSON.parse(sessionStorage.getItem('cb-history') || '[]');
+  const add = (role, text) => { const d = document.createElement('div'); d.className = 'cb-m cb-' + role; d.textContent = text; log.appendChild(d); log.scrollTop = log.scrollHeight; return d; };
+  history.forEach(m => add(m.role, m.content));
+  toggle.onclick = () => { const open = box.classList.toggle('open'); toggle.setAttribute('aria-expanded', open); if (open) input.focus(); };
+  input.onkeydown = e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); document.getElementById('cb-form').requestSubmit(); } };
+  document.getElementById('cb-form').onsubmit = async e => {
+    e.preventDefault();
+    const text = input.value.trim(); if (!text) return;
+    input.value = ''; history.push({ role: 'user', content: text }); add('user', text);
+    const wait = add('assistant', 'Working on it…'); wait.classList.add('cb-wait');
+    try {
+      const r = await fetch('/admin/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history }) });
+      const data = await r.json();
+      const reply = r.ok ? data.reply : 'Error: ' + (data.error || r.status);
+      wait.remove(); add('assistant', reply);
+      if (r.ok) history.push({ role: 'assistant', content: reply }); else history.pop();
+    } catch (x) { wait.remove(); add('assistant', 'Error: ' + x.message); history.pop(); }
+    sessionStorage.setItem('cb-history', JSON.stringify(history));
+  };
+})();
+</script>

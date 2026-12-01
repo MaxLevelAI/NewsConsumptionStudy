@@ -1,0 +1,380 @@
+[
+  {
+    "id": "uninsured",
+    "topic": "Health care",
+    "lean": "Democratic",
+    "text": "About 26.4 million Americans, 8% of the population, had no health insurance at any point in 2023.",
+    "source": "U.S. Census Bureau",
+    "report": "Health Insurance Coverage in the United States: 2023 (Report P60-284)",
+    "url": "https://www.census.gov/library/publications/2024/demo/p60-284.html",
+    "chart": {
+      "title": "Share of Americans without health insurance",
+      "unit": "%",
+      "points": [
+        [
+          "2018",
+          8.5
+        ],
+        [
+          "2019",
+          8
+        ],
+        [
+          "2020",
+          8.6
+        ],
+        [
+          "2021",
+          8.3
+        ],
+        [
+          "2022",
+          7.9
+        ],
+        [
+          "2023",
+          8
+        ]
+      ]
+    }
+  },
+  {
+    "id": "gun-deaths",
+    "topic": "Social issues",
+    "lean": "Democratic",
+    "text": "48,830 people in the U.S. died from gun-related injuries in 2021, the highest number on record.",
+    "source": "Centers for Disease Control and Prevention (CDC), National Center for Health Statistics",
+    "report": "CDC WONDER mortality data, 2021",
+    "url": "https://wonder.cdc.gov/",
+    "chart": {
+      "title": "U.S. deaths from gun-related injuries",
+      "unit": "",
+      "points": [
+        [
+          "2017",
+          39773
+        ],
+        [
+          "2018",
+          39740
+        ],
+        [
+          "2019",
+          39707
+        ],
+        [
+          "2020",
+          45222
+        ],
+        [
+          "2021",
+          48830
+        ]
+      ]
+    }
+  },
+  {
+    "id": "min-wage",
+    "topic": "Economy",
+    "lean": "Democratic",
+    "text": "The federal minimum wage has been $7.25 an hour since July 24, 2009, with no increase since.",
+    "source": "U.S. Department of Labor, Wage and Hour Division",
+    "report": "Minimum Wage",
+    "url": "https://www.dol.gov/agencies/whd/minimum-wage",
+    "chart": {
+      "title": "Federal minimum wage (dollars per hour)",
+      "unit": "$",
+      "points": [
+        [
+          "2007",
+          5.85
+        ],
+        [
+          "2008",
+          6.55
+        ],
+        [
+          "2009",
+          7.25
+        ],
+        [
+          "2012",
+          7.25
+        ],
+        [
+          "2015",
+          7.25
+        ],
+        [
+          "2018",
+          7.25
+        ],
+        [
+          "2021",
+          7.25
+        ],
+        [
+          "2024",
+          7.25
+        ]
+      ]
+    }
+  },
+  {
+    "id": "warmest-year",
+    "topic": "Environment",
+    "lean": "Democratic",
+    "text": "2024 was the warmest year on Earth since global temperature records began in 1880.",
+    "source": "NASA",
+    "report": "NASA analysis of 2024 global temperatures (January 2025)",
+    "url": "https://www.nasa.gov/news-release/temperatures-rising-nasa-confirms-2024-warmest-year-on-record/",
+    "chart": {
+      "title": "Global temperature, °C above the 1951–1980 average",
+      "unit": "°C",
+      "points": [
+        [
+          "2016",
+          1.01
+        ],
+        [
+          "2017",
+          0.92
+        ],
+        [
+          "2018",
+          0.85
+        ],
+        [
+          "2019",
+          0.98
+        ],
+        [
+          "2020",
+          1.01
+        ],
+        [
+          "2021",
+          0.85
+        ],
+        [
+          "2022",
+          0.89
+        ],
+        [
+          "2023",
+          1.17
+        ],
+        [
+          "2024",
+          1.28
+        ]
+      ]
+    }
+  },
+  {
+    "id": "child-poverty",
+    "topic": "Government policy",
+    "lean": "Democratic",
+    "text": "The child poverty rate more than doubled, from 5.2% in 2021 to 12.4% in 2022, after the expanded Child Tax Credit expired.",
+    "source": "U.S. Census Bureau",
+    "report": "Poverty in the United States: 2022 (Report P60-280, Supplemental Poverty Measure)",
+    "url": "https://www.census.gov/library/publications/2023/demo/p60-280.html",
+    "chart": {
+      "title": "Child poverty rate (Supplemental Poverty Measure)",
+      "unit": "%",
+      "points": [
+        [
+          "2020",
+          9.7
+        ],
+        [
+          "2021",
+          5.2
+        ],
+        [
+          "2022",
+          12.4
+        ]
+      ]
+    }
+  },
+  {
+    "id": "national-debt",
+    "topic": "Government spending",
+    "lean": "Republican",
+    "text": "The U.S. national debt passed $36 trillion in November 2024.",
+    "source": "U.S. Department of the Treasury",
+    "report": "Fiscal Data: America's Finance Guide, National Debt",
+    "url": "https://fiscaldata.treasury.gov/americas-finance-guide/national-debt/",
+    "chart": {
+      "title": "Total U.S. national debt, end of fiscal year (trillions)",
+      "unit": "$T",
+      "points": [
+        [
+          "2019",
+          22.7
+        ],
+        [
+          "2020",
+          26.9
+        ],
+        [
+          "2021",
+          28.4
+        ],
+        [
+          "2022",
+          30.9
+        ],
+        [
+          "2023",
+          33.2
+        ],
+        [
+          "2024",
+          35.5
+        ]
+      ]
+    }
+  },
+  {
+    "id": "border",
+    "topic": "Immigration",
+    "lean": "Republican",
+    "text": "There were more than 2.4 million encounters at the U.S. southwest border in fiscal year 2023, a record high.",
+    "source": "U.S. Customs and Border Protection (CBP)",
+    "report": "Southwest Land Border Encounters",
+    "url": "https://www.cbp.gov/newsroom/stats/southwest-land-border-encounters",
+    "chart": {
+      "title": "Southwest border encounters by fiscal year",
+      "unit": "",
+      "points": [
+        [
+          "2019",
+          977509
+        ],
+        [
+          "2020",
+          458088
+        ],
+        [
+          "2021",
+          1734686
+        ],
+        [
+          "2022",
+          2378944
+        ],
+        [
+          "2023",
+          2475669
+        ]
+      ]
+    }
+  },
+  {
+    "id": "inflation",
+    "topic": "Economy",
+    "lean": "Republican",
+    "text": "Consumer prices rose 9.1% in the year ending June 2022, the largest 12-month increase in about 40 years.",
+    "source": "U.S. Bureau of Labor Statistics (BLS)",
+    "report": "Consumer Price Index, June 2022",
+    "url": "https://www.bls.gov/opub/ted/2022/consumer-prices-up-9-1-percent-over-the-year-ended-june-2022-largest-increase-in-40-years.htm",
+    "chart": {
+      "title": "Consumer price increase over the previous 12 months, each June",
+      "unit": "%",
+      "points": [
+        [
+          "2019",
+          1.6
+        ],
+        [
+          "2020",
+          0.6
+        ],
+        [
+          "2021",
+          5.4
+        ],
+        [
+          "2022",
+          9.1
+        ],
+        [
+          "2023",
+          3
+        ]
+      ]
+    }
+  },
+  {
+    "id": "deficit",
+    "topic": "Government spending",
+    "lean": "Republican",
+    "text": "The federal government spent $1.83 trillion more than it collected in fiscal year 2024.",
+    "source": "U.S. Department of the Treasury",
+    "report": "Fiscal Data: America's Finance Guide, National Deficit",
+    "url": "https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/",
+    "chart": {
+      "title": "Federal budget deficit by fiscal year (trillions)",
+      "unit": "$T",
+      "points": [
+        [
+          "2019",
+          0.98
+        ],
+        [
+          "2020",
+          3.13
+        ],
+        [
+          "2021",
+          2.77
+        ],
+        [
+          "2022",
+          1.38
+        ],
+        [
+          "2023",
+          1.7
+        ],
+        [
+          "2024",
+          1.83
+        ]
+      ]
+    }
+  },
+  {
+    "id": "math-scores",
+    "topic": "Education",
+    "lean": "Republican",
+    "text": "Average math scores for 13-year-olds dropped 9 points between the 2020 and 2023 national assessments.",
+    "source": "National Center for Education Statistics (NCES)",
+    "report": "NAEP Long-Term Trend Assessment, Age 13 (2023)",
+    "url": "https://www.nationsreportcard.gov/highlights/ltt/2023/",
+    "chart": {
+      "title": "Average NAEP math score, 13-year-olds",
+      "unit": "",
+      "points": [
+        [
+          "2008",
+          281
+        ],
+        [
+          "2012",
+          285
+        ],
+        [
+          "2020",
+          280
+        ],
+        [
+          "2023",
+          271
+        ]
+      ]
+    }
+  }
+]
