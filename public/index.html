@@ -63,7 +63,7 @@ function consent() {
   <h2>Who is doing this study</h2>
   <p>This study is conducted by ${RESEARCHER.name}, a student at Olympia High School (Orange County Public Schools, Florida), under the supervision of ${RESEARCHER.teacher}. It has been reviewed by the Olympia High School Institutional Review Board.</p>
   <h2>Why this data is being collected</h2>
-  <p>The purpose of this study is to learn how young adults ages 18 to 25 read and evaluate political information they see in the news.</p>
+  <p>The purpose of this study is to learn how adults over the age of 25 read and evaluate political information they see in the news.</p>
   <h2>What you will do</h2>
   <p>You will read 10 short statistics, each on its own page. For each one you can choose to check its source or move on. At the end you will answer a few questions about yourself and your news habits. The study takes about 5 to 10 minutes.</p>
   <h2>What data will be collected</h2>
@@ -86,7 +86,7 @@ function consent() {
   <form id="f" novalidate>
     <h2>Your consent</h2>
     <div class="check">
-      <label><input type="checkbox" id="age"> I confirm that I am between 18 and 25 years old.</label>
+      <label><input type="checkbox" id="age"> I confirm that I am over 25 years old.</label>
       <label><input type="checkbox" id="agree"> I have read this form, I understand it, and I voluntarily agree to take part in this study.</label>
     </div>
     <label for="sig" style="margin-top:14px">Signature: type your full name</label>
@@ -98,7 +98,7 @@ function consent() {
   document.getElementById('f').onsubmit = async e => {
     e.preventDefault();
     const err = document.getElementById('err'), sig = document.getElementById('sig').value.trim();
-    if (!document.getElementById('age').checked) return err.textContent = 'You must be 18 to 25 years old to take part.';
+    if (!document.getElementById('age').checked) return err.textContent = 'You must be over 25 years old to take part.';
     if (!document.getElementById('agree').checked) return err.textContent = 'Please check the consent box to continue.';
     if (sig.length < 2) return err.textContent = 'Please type your full name as your signature.';
     try {
@@ -166,7 +166,7 @@ function survey() {
   show(`<h1>A few questions about you</h1>
   <p class="muted">All questions are optional.</p>
   <form id="f">
-    <fieldset><legend><label for="age" style="margin:0">Your age</label></legend><input type="number" id="age" min="18" max="25" style="max-width:120px"></fieldset>
+    <fieldset><legend><label for="age" style="margin:0">Your age</label></legend><input type="number" id="age" min="26" max="120" style="max-width:120px"></fieldset>
     <fieldset><legend>Which political party do you identify with most?</legend>${radios('affiliation', ['Republican', 'Democrat', 'Independent', 'Other', 'Prefer not to say'])}</fieldset>
     <fieldset><legend>Which news channel do you watch more often?</legend>${radios('watchesMore', ['CNN', 'Fox News', 'Both about equally', 'Neither'])}</fieldset>
     <fieldset><legend>How often do you follow the news?</legend>${radios('newsFrequency', ['Every day', 'A few times a week', 'About once a week', 'Rarely', 'Never'])}</fieldset>
@@ -194,7 +194,7 @@ function survey() {
 
 function debrief() {
   show(`<h1>Thank you! Here is what this study was about</h1>
-  <p>This study looks at whether young adults are more or less likely to fact-check a political statistic depending on which news outlet it is credited to, and whether that changes with their own political views and the news channels they watch.</p>
+  <p>This study looks at whether adults over the age of 25 are more or less likely to fact-check a political statistic depending on which news outlet it is credited to, and whether that changes with their own political views and the news channels they watch.</p>
   <h2>Important: the news outlet labels were not real</h2>
   <p>Every statistic you saw is real data from an official government source, such as the U.S. Census Bureau, the Bureau of Labor Statistics, the CDC, NASA, and the U.S. Treasury. However, <b>the labels saying “Reported by CNN” or “Reported by Fox News” were assigned at random by the study.</b> They do not mean that CNN or Fox News actually reported these numbers. Another participant may have seen the same statistic credited to the other outlet.</p>
   <p>We could not tell you this at the start, because knowing it might have changed how you responded. Neither CNN nor Fox News is involved in or connected to this study.</p>
